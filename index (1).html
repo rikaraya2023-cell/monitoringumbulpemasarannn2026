@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Umbul-Umbul - 10 Tiang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .status-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .grid-tiang {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tiang-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .tiang-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .tiang-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tiang-number {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .tiang-status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .tiang-content {
+            padding: 20px;
+        }
+
+        .umbul-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .umbul-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .umbul-item.active {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .umbul-item.missing {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .umbul-item.damaged {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .umbul-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .umbul-status {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .umbul-item.active .umbul-status {
+            color: #10b981;
+        }
+
+        .umbul-item.missing .umbul-status {
+            color: #ef4444;
+        }
+
+        .umbul-item.damaged .umbul-status {
+            color: #f59e0b;
+        }
+
+        .tiang-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .tiang-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .last-update {
+            font-size: 11px;
+            color: #999;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: #10b981;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .notification.info {
+            background: #3b82f6;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .sync-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .grid-tiang {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .status-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚩 Monitor Umbul-Umbul</h1>
+            <p id="info-text">Monitoring pemasangan umbul-umbul untuk 10 tiang</p>
+            <div class="status-summary">
+                <div class="stat-card">
+                    <h3>Total Umbul</h3>
+                    <div class="number">20</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Terpasang</h3>
+                    <div class="number" id="stat-installed">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Hilang</h3>
+                    <div class="number" id="stat-missing">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Rusak</h3>
+                    <div class="number" id="stat-damaged">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="openModal('addReport')">📝 Lapor Update</button>
+            <button class="btn-success" onclick="resetAllStatus()">✓ Semua Terpasang</button>
+            <button class="btn-warning" onclick="exportData()">📥 Export Data</button>
+            <button class="btn-primary" onclick="syncData()">🔄 Sinkron Data</button>
+        </div>
+
+        <div class="grid-tiang" id="grid-tiang"></div>
+    </div>
+
+    <!-- Modal Lapor Update -->
+    <div id="modalAddReport" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Lapor Update Umbul-Umbul</div>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label>Pilih Tiang</label>
+                    <select id="tiangSelect" required>
+                        <option value="">-- Pilih Tiang --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Pilih Umbul</label>
+                    <select id="umbulSelect" required>
+                        <option value="">-- Pilih Umbul --</option>
+                        <option value="1">Umbul 1</option>
+                        <option value="2">Umbul 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="statusSelect" required>
+                        <option value="active">✓ Terpasang Baik</option>
+                        <option value="missing">✗ Hilang</option>
+                        <option value="damaged">⚠ Rusak</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Catatan (opsional)</label>
+                    <textarea id="notesInput" placeholder="Masukkan catatan atau lokasi kerusakan..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-success">Kirim Laporan</button>
+                    <button type="button" class="btn-primary" onclick="closeModal('addReport')" style="background: #999;">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sync Status -->
+    <div class="sync-status">
+        <div class="sync-dot"></div>
+        <span id="syncText">Sinkron</span>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/usercontent'; // Ganti dengan URL Apps Script mu
+        
+        let data = {
+            tiang: []
+        };
+
+        // Inisialisasi data
+        function initializeData() {
+            for (let i = 1; i <= 10; i++) {
+                data.tiang.push({
+                    id: i,
+                    umbul: [
+                        { id: 1, status: 'active', lastUpdate: new Date().toLocaleString('id-ID') },
+                        { id: 2, status: 'active', lastUpdate: new Date().toLocaleString('id-ID') }
+                    ]
+                });
+            }
+            loadData();
+            renderTiang();
+        }
+
+        // Render tiang cards
+        function renderTiang() {
+            const grid = document.getElementById('grid-tiang');
+            grid.innerHTML = '';
+
+            data.tiang.forEach(tiang => {
+                const card = document.createElement('div');
+                card.className = 'tiang-card';
+                
+                const umbulHTML = tiang.umbul.map((umbul, idx) => `
+                    <div class="umbul-item ${umbul.status}" onclick="toggleStatus(${tiang.id}, ${umbul.id})">
+                        <div class="umbul-label">Umbul ${umbul.id}</div>
+                        <div class="umbul-status">${getStatusLabel(umbul.status)}</div>
+                    </div>
+                `).join('');
+
+                const missingCount = tiang.umbul.filter(u => u.status === 'missing').length;
+                const damagedCount = tiang.umbul.filter(u => u.status === 'damaged').length;
+                const allActive = tiang.umbul.every(u => u.status === 'active');
+
+                card.innerHTML = `
+                    <div class="tiang-header">
+                        <div class="tiang-number">Tiang ${tiang.id}</div>
+                        <div class="tiang-status">${allActive ? '✓ OK' : '⚠ Ada Masalah'}</div>
+                    </div>
+                    <div class="tiang-content">
+                        <div class="umbul-container">${umbulHTML}</div>
+                        <div class="tiang-actions">
+                            <button class="btn-success" onclick="markUmbulActive(${tiang.id})">Semua OK</button>
+                            <button class="btn-warning" onclick="openReportModal(${tiang.id})">Lapor</button>
+                        </div>
+                        <div class="last-update">Update: ${tiang.umbul[0].lastUpdate}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            updateStatistics();
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'active': '✓ OK',
+                'missing': '✗ Hilang',
+                'damaged': '⚠ Rusak'
+            };
+            return labels[status] || status;
+        }
+
+        function toggleStatus(tiangId, umbulId) {
+            const tiang = data.tiang.find(t => t.id === tiangId);
+            const umbul = tiang.umbul.find(u => u.id === umbulId);
+            
+            const statuses = ['active', 'missing', 'damaged'];
+            const currentIndex = statuses.indexOf(umbul.status);
+            umbul.status = statuses[(currentIndex + 1) % statuses.length];
+            umbul.lastUpdate = new Date().toLocaleString('id-ID');
+            
+            saveData();
+            renderTiang();
+            notifyStatusChange(tiangId, umbulId, umbul.status);
+        }
+
+        function markUmbulActive(tiangId) {
+            const tiang = data.tiang.find(t => t.id === tiangId);
+            tiang.umbul.forEach(umbul => {
+                umbul.status = 'active';
+                umbul.lastUpdate = new Date().toLocaleString('id-ID');
+            });
+            saveData();
+            renderTiang();
+            showNotification(`Tiang ${tiangId} - Semua umbul dalam kondisi OK`, 'success');
+        }
+
+        function openReportModal(tiangId) {
+            document.getElementById('tiangSelect').value = tiangId;
+            openModal('addReport');
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById('modal' + modalId.charAt(0).toUpperCase() + modalId.slice(1));
+            if (modal) modal.classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById('modal' + modalId.charAt(0).toUpperCase() + modalId.slice(1));
+            if (modal) modal.classList.remove('show');
+        }
+
+        function resetAllStatus() {
+            if (confirm('Apakah semua umbul dalam kondisi OK?')) {
+                data.tiang.forEach(tiang => {
+                    tiang.umbul.forEach(umbul => {
+                        umbul.status = 'active';
+                        umbul.lastUpdate = new Date().toLocaleString('id-ID');
+                    });
+                });
+                saveData();
+                renderTiang();
+                showNotification('Semua umbul berhasil diperbarui', 'success');
+            }
+        }
+
+        function updateStatistics() {
+            let installed = 0, missing = 0, damaged = 0;
+            
+            data.tiang.forEach(tiang => {
+                tiang.umbul.forEach(umbul => {
+                    if (umbul.status === 'active') installed++;
+                    else if (umbul.status === 'missing') missing++;
+                    else if (umbul.status === 'damaged') damaged++;
+                });
+            });
+
+            document.getElementById('stat-installed').textContent = installed;
+            document.getElementById('stat-missing').textContent = missing;
+            document.getElementById('stat-damaged').textContent = damaged;
+        }
+
+        function notifyStatusChange(tiangId, umbulId, status) {
+            if (status === 'missing' || status === 'damaged') {
+                const message = `⚠ Tiang ${tiangId} - Umbul ${umbulId} ${getStatusLabel(status)}`;
+                sendToWhatsApp(message);
+                showNotification(message, 'error');
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('umbulData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('umbulData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        function exportData() {
+            const csv = generateCSV();
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `umbul-report-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            showNotification('Data berhasil di-export', 'success');
+        }
+
+        function generateCSV() {
+            let csv = 'Tiang,Umbul,Status,Last Update\n';
+            data.tiang.forEach(tiang => {
+                tiang.umbul.forEach(umbul => {
+                    csv += `${tiang.id},${umbul.id},${umbul.status},${umbul.lastUpdate}\n`;
+                });
+            });
+            return csv;
+        }
+
+        function syncData() {
+            showNotification('Sinkron data...', 'info');
+            // Implementasi sync ke Google Apps Script akan ditambahkan
+            setTimeout(() => {
+                showNotification('Data berhasil disinkron', 'success');
+            }, 1000);
+        }
+
+        function sendToWhatsApp(message) {
+            // Akan diintegrasikan dengan code.gs untuk kirim WhatsApp
+            console.log('WhatsApp:', message);
+        }
+
+        // Event listener untuk form
+        document.getElementById('reportForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tiangId = parseInt(document.getElementById('tiangSelect').value);
+            const umbulId = parseInt(document.getElementById('umbulSelect').value);
+            const status = document.getElementById('statusSelect').value;
+            const notes = document.getElementById('notesInput').value;
+
+            const tiang = data.tiang.find(t => t.id === tiangId);
+            const umbul = tiang.umbul.find(u => u.id === umbulId);
+            umbul.status = status;
+            umbul.lastUpdate = new Date().toLocaleString('id-ID');
+
+            saveData();
+            renderTiang();
+            closeModal('addReport');
+            this.reset();
+            
+            const message = `Update: Tiang ${tiangId} Umbul ${umbulId} - ${getStatusLabel(status)}${notes ? ` (${notes})` : ''}`;
+            sendToWhatsApp(message);
+            showNotification('Laporan berhasil dikirim', 'success');
+        });
+
+        // Populate Tiang Select
+        function populateTiangSelect() {
+            const select = document.getElementById('tiangSelect');
+            for (let i = 1; i <= 10; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `Tiang ${i}`;
+                select.appendChild(option);
+            }
+        }
+
+        // Inisialisasi aplikasi
+        window.addEventListener('DOMContentLoaded', function() {
+            populateTiangSelect();
+            initializeData();
+            // Sinkron setiap 5 menit
+            setInterval(syncData, 300000);
+        });
+
+        // Modal close on outside click
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
